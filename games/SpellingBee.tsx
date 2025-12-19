@@ -21,12 +21,12 @@ const SpellingBee: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
 
   const letters = useMemo(() => {
     const chars = target.replace(/\s/g, '').split('');
-    const extra = 'abcdefghijklmnopqrstuvwxyz'.split('').sort(() => 0.5 - Math.random()).slice(0, 5);
+    const extra = 'abcdefghijklmnopqrstuvwxyz'.split('').sort(() => 0.5 - Math.random()).slice(0, 7);
     return [...chars, ...extra].sort(() => 0.5 - Math.random());
   }, [target]);
 
   useEffect(() => {
-    const check = userInput.join('');
+    const check = userInput.join('').toLowerCase();
     const targetClean = target.replace(/\s/g, '').toLowerCase();
     if (check === targetClean) {
       setTimeout(() => {
@@ -44,7 +44,7 @@ const SpellingBee: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
     let charIdx = 0;
     return target.split('').map((c, i) => {
       if (c === ' ') {
-        return <div key={i} className="w-10" aria-label="space" />; 
+        return <div key={i} className="w-12" aria-label="space" />; 
       }
       const isFilled = charIdx < userInput.length;
       const displayChar = isFilled ? userInput[charIdx] : '';
@@ -54,8 +54,8 @@ const SpellingBee: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
         <button
           key={i}
           onClick={() => isFilled && handleRemove(localIdx)}
-          className={`w-12 h-14 border-b-8 border-yellow-500 flex items-center justify-center text-4xl font-black rounded-t-2xl transition-all ${
-            isFilled ? 'bg-yellow-400 text-white translate-y-[-6px] shadow-lg' : 'bg-yellow-50 text-transparent'
+          className={`w-14 h-20 sm:w-20 sm:h-24 border-b-8 border-yellow-500 flex items-center justify-center text-4xl sm:text-6xl font-black rounded-t-[2.5rem] transition-all lowercase ${
+            isFilled ? 'bg-yellow-400 text-white translate-y-[-8px] shadow-2xl' : 'bg-yellow-50 text-transparent border-dashed'
           }`}
         >
           {displayChar}
@@ -65,39 +65,46 @@ const SpellingBee: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
   };
 
   return (
-    <div className="w-full max-w-3xl bg-white p-12 rounded-[4rem] shadow-2xl text-center border-t-[12px] border-yellow-400 relative">
-      <div className="absolute -top-10 -left-10 w-40 opacity-20 rotate-[-15deg]">
+    <div className="w-full max-w-5xl bg-white p-12 rounded-[5rem] shadow-2xl text-center border-t-[16px] border-yellow-400 relative mx-auto overflow-hidden">
+      <div className="absolute -top-12 -left-12 w-48 opacity-10 rotate-[-15deg] pointer-events-none">
         <img src={POKEMON_SPRITES.beedrill} alt="" />
       </div>
 
-      <div className="flex items-center justify-center gap-6 mb-10">
-        <img src={POKEMON_SPRITES.beedrill} className="w-20 h-20 object-contain" alt="" />
-        <h3 className="text-4xl font-black text-yellow-600 uppercase tracking-tighter">Spelling Bee 🐝</h3>
+      <div className="flex items-center justify-center gap-8 mb-10">
+        <img src={POKEMON_SPRITES.beedrill} className="w-24 h-24 object-contain" alt="" />
+        <h3 className="text-6xl font-black text-yellow-600 uppercase tracking-tighter">Spelling Bee 🐝</h3>
       </div>
 
-      <div className="text-center mb-10 bg-yellow-50 p-8 rounded-[3rem] border-4 border-yellow-100 shadow-inner">
-        <p className="text-[120px] mb-4 leading-none">{WORDS[currentIdx].emoji}</p>
-        <p className="text-4xl font-black text-yellow-800 uppercase tracking-widest">{WORDS[currentIdx].zh}</p>
-      </div>
-      
-      <div className="flex flex-wrap justify-center gap-3 mb-16 min-h-[80px]">
-        {renderSlots()}
-      </div>
+      <div className="flex flex-col items-center gap-12">
+        {/* Top: Card with Emoji and ZH */}
+        <div className="w-full max-w-3xl text-center bg-yellow-50 p-10 rounded-[4rem] border-4 border-yellow-100 shadow-inner">
+          <p className="text-[150px] mb-4 leading-none floating">{WORDS[currentIdx].emoji}</p>
+          <p className="text-5xl font-black text-yellow-800 uppercase tracking-[0.2em]">{WORDS[currentIdx].zh}</p>
+        </div>
+        
+        {/* Middle: Word Slots */}
+        <div className="flex flex-wrap justify-center gap-4 min-h-[120px] w-full">
+          {renderSlots()}
+        </div>
 
-      <div className="grid grid-cols-4 sm:grid-cols-7 gap-4 bg-gray-50 p-6 rounded-[3rem] border-2 border-gray-100 shadow-inner">
-        {letters.map((l, i) => (
-          <button
-            key={i}
-            onClick={() => handleLetterClick(l)}
-            className="p-5 bg-white hover:bg-yellow-400 hover:text-white border-4 border-yellow-100 rounded-[2rem] font-black text-3xl active:scale-90 transition-all shadow-md text-yellow-700 uppercase"
-          >
-            {l}
-          </button>
-        ))}
+        {/* Bottom: Keyboard */}
+        <div className="w-full max-w-4xl bg-gray-50 p-10 rounded-[4rem] border-4 border-gray-100 shadow-inner">
+          <div className="flex flex-wrap justify-center gap-4">
+            {letters.map((l, i) => (
+              <button
+                key={i}
+                onClick={() => handleLetterClick(l)}
+                className="w-20 h-20 sm:w-24 sm:h-24 bg-white hover:bg-yellow-400 hover:text-white border-4 border-yellow-100 rounded-[2.5rem] font-black text-4xl sm:text-5xl active:scale-75 transition-all shadow-xl text-yellow-700 lowercase"
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       
-      <p className="mt-10 text-sm text-yellow-500 font-black uppercase tracking-[0.3em] animate-pulse">
-        Tap a slot to fix a mistake!
+      <p className="mt-12 text-2xl text-yellow-400 font-black uppercase tracking-[0.4em] animate-pulse italic">
+        🌟 Tap the letters to spell the word! 🌟
       </p>
     </div>
   );

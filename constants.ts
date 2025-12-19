@@ -1,5 +1,5 @@
 
-import { WordItem, Furniture } from './types';
+import { WordItem } from './types';
 
 export const POKEMON_SPRITES = {
   bulbasaur: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png",
@@ -15,6 +15,18 @@ export const POKEMON_SPRITES = {
   vaporeon: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/134.png",
   jigglypuff: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png"
 };
+
+// Define FURNITURE_LIST for TreeHouse component
+export const FURNITURE_LIST = [
+  { id: 1, emoji: "🪑" },
+  { id: 2, emoji: "🛋️" },
+  { id: 3, emoji: "🛌" },
+  { id: 4, emoji: "📚" },
+  { id: 5, emoji: "🪴" },
+  { id: 6, emoji: "🎨" },
+  { id: 7, emoji: "🧸" },
+  { id: 8, emoji: "🏆" }
+];
 
 export const WORDS: WordItem[] = [
   { id: 1, en: "shopping centre", zh: "購物中心", emoji: "🛍️", sentence: "I like to go to the ___." },
@@ -62,27 +74,6 @@ export const WORDS: WordItem[] = [
   { id: 43, en: "congee", zh: "粥", emoji: "🍲", sentence: "I eat ___ when I am sick." },
   { id: 44, en: "sugar", zh: "糖", emoji: "🍬🧂", sentence: "I put ___ in my tea." },
   { id: 45, en: "a lot of", zh: "許多", emoji: "♾️", sentence: "There are ___ people in the park." }
-];
-
-export const FURNITURE_LIST: Furniture[] = [
-  { id: 'f1', name: 'Sofa', emoji: '🛋️' },
-  { id: 'f2', name: 'Bed', emoji: '🛏️' },
-  { id: 'f3', name: 'Table', emoji: '🏷️' },
-  { id: 'f4', name: 'Chair', emoji: '🪑' },
-  { id: 'f5', name: 'Lamp', emoji: '💡' },
-  { id: 'f6', name: 'Plant', emoji: '🪴' },
-  { id: 'f7', name: 'Rug', emoji: '🧶' },
-  { id: 'f8', name: 'Painting', emoji: '🖼️' },
-  { id: 'f9', name: 'TV', emoji: '📺' },
-  { id: 'f10', name: 'Bookshelf', emoji: '📚' },
-  { id: 'f11', name: 'Window', emoji: '🪟' },
-  { id: 'f12', name: 'Door', emoji: '🚪' },
-  { id: 'f13', name: 'Toy Box', emoji: '🧸' },
-  { id: 'f14', name: 'Piano', emoji: '🎹' },
-  { id: 'f15', name: 'Aquarium', emoji: '🐠' },
-  { id: 'f16', name: 'Clock', emoji: '⏰' },
-  { id: 'f17', name: 'Fan', emoji: '🌬️' },
-  { id: 'f18', name: 'Mirror', emoji: '🪞' }
 ];
 
 export const POKEMON_IDS = [1, 4, 7, 25, 39, 52, 54, 133, 143, 150, 151, 186, 249, 250, 384];

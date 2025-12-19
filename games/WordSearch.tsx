@@ -1,8 +1,8 @@
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { WORDS, POKEMON_SPRITES } from '../constants';
 
-const GRID_SIZE = 12; // Increased size to accommodate medium-length words
+const GRID_SIZE = 12;
 
 const WordSearch: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
   const [grid, setGrid] = useState<string[][]>([]);
@@ -11,16 +11,15 @@ const WordSearch: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
   const [targetWords, setTargetWords] = useState<string[]>([]);
 
   useEffect(() => {
-    // Filter words to only include those that fit in the grid
+    // Pick 5 words that fit
     const eligibleWords = WORDS.filter(w => w.en.replace(/\s/g, '').length <= GRID_SIZE);
     const list = eligibleWords
       .sort(() => 0.5 - Math.random())
-      .slice(0, 4)
-      .map(w => w.en.replace(/\s/g, '').toUpperCase());
+      .slice(0, 5)
+      .map(w => w.en.replace(/\s/g, '').toLowerCase());
     
     setTargetWords(list);
     
-    // Initialize empty grid
     let newGrid = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(''));
     
     list.forEach(word => {
@@ -29,8 +28,6 @@ const WordSearch: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
       while (!placed && attempts < 100) {
         attempts++;
         const direction = Math.random() > 0.5 ? 'H' : 'V';
-        
-        // Safety range calculation
         const maxR = direction === 'V' ? GRID_SIZE - word.length : GRID_SIZE - 1;
         const maxC = direction === 'H' ? GRID_SIZE - word.length : GRID_SIZE - 1;
         
@@ -41,9 +38,7 @@ const WordSearch: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
         for (let i = 0; i < word.length; i++) {
           const rr = direction === 'V' ? r + i : r;
           const cc = direction === 'H' ? c + i : c;
-          
-          // Check bounds just in case, though maxR/maxC should handle it
-          if (rr >= GRID_SIZE || cc >= GRID_SIZE || (newGrid[rr][cc] !== '' && newGrid[rr][cc] !== word[i])) {
+          if (newGrid[rr][cc] !== '' && newGrid[rr][cc] !== word[i]) {
             canPlace = false;
             break;
           }
@@ -60,19 +55,10 @@ const WordSearch: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
       }
     });
 
-    // Fill remaining with random letters
-    for (let r = 0; r < GRID_SIZE; r++) {
-      for (let c = 0; c < GRID_SIZE; r++) { // Oops, fixed increment
-        // wait, infinite loop risk in the original manual fill loop if I'm not careful. 
-        // Fixing the loop syntax below
-      }
-    }
-    
-    // Correct fill loop
     for (let r = 0; r < GRID_SIZE; r++) {
       for (let c = 0; c < GRID_SIZE; c++) {
         if (newGrid[r][c] === '') {
-          newGrid[r][c] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 26)];
+          newGrid[r][c] = "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)];
         }
       }
     }
@@ -115,43 +101,49 @@ const WordSearch: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
   }, [foundWords, targetWords, onFinish]);
 
   return (
-    <div className="w-full max-w-2xl bg-white p-8 rounded-[3rem] shadow-2xl border-t-8 border-indigo-400 text-center">
-      <div className="flex items-center justify-center gap-4 mb-6">
-        <img src={POKEMON_SPRITES.meowth} className="w-20 h-20 object-contain" alt="" />
-        <h3 className="text-4xl font-black text-indigo-600 uppercase">Word Hunter 🔍</h3>
+    <div className="w-full max-w-5xl bg-white p-10 rounded-[4rem] shadow-2xl border-t-[12px] border-indigo-400 text-center mx-auto">
+      <div className="flex items-center justify-center gap-6 mb-6">
+        <img src={POKEMON_SPRITES.meowth} className="w-24 h-24 object-contain" alt="" />
+        <h3 className="text-5xl font-black text-indigo-600 uppercase tracking-tighter">Word Hunter 🔍</h3>
       </div>
 
-      <div className="grid grid-cols-12 gap-1 bg-indigo-50 p-4 rounded-[2.5rem] mb-10 border-4 border-indigo-100 shadow-inner">
-        {grid.map((row, r) => row.map((char, c) => {
-          const isStart = selection?.start.r === r && selection?.start.c === c;
-          return (
-            <button
-              key={`${r}-${c}`}
-              onClick={() => handleCellClick(r, c)}
-              className={`w-full aspect-square flex items-center justify-center font-black text-2xl rounded-xl transition-all ${
-                isStart ? 'bg-indigo-500 text-white scale-110 shadow-lg' : 'hover:bg-indigo-200 text-indigo-900 active:scale-90'
-              }`}
-            >
-              {char}
-            </button>
-          );
-        }))}
+      <div className="mb-6 inline-block bg-indigo-100 px-8 py-2 rounded-full text-indigo-800 font-black text-lg">
+         🌟 Found: {foundWords.size} / {targetWords.length} 🌟
       </div>
 
-      <div className="flex flex-wrap gap-4 justify-center">
+      <div className="flex flex-wrap gap-4 justify-center mb-10">
         {targetWords.map(w => (
-          <span key={w} className={`px-8 py-3 rounded-3xl text-2xl font-black shadow-md border-4 transition-all ${
+          <span key={w} className={`px-6 py-3 rounded-[2rem] text-3xl font-black shadow-md border-4 transition-all lowercase ${
             foundWords.has(w) 
-              ? 'bg-green-100 text-green-700 line-through border-green-400 scale-95 opacity-60' 
-              : 'bg-white text-indigo-600 border-indigo-100'
+              ? 'bg-green-100 text-green-700 line-through border-green-400 scale-90 opacity-60' 
+              : 'bg-indigo-50 text-indigo-600 border-indigo-100'
           }`}>
             {w}
           </span>
         ))}
       </div>
-      
-      <p className="mt-8 text-indigo-300 font-bold uppercase tracking-widest text-sm">
-        Find 4 words hiding in the grid!
+
+      <div className="bg-indigo-50 p-6 sm:p-10 rounded-[3rem] border-8 border-indigo-100 shadow-inner inline-block mx-auto mb-8">
+        <div className="grid grid-cols-12 gap-1 sm:gap-3">
+          {grid.map((row, r) => row.map((char, c) => {
+            const isStart = selection?.start.r === r && selection?.start.c === c;
+            return (
+              <button
+                key={`${r}-${c}`}
+                onClick={() => handleCellClick(r, c)}
+                className={`w-10 h-10 sm:w-16 sm:h-16 flex items-center justify-center font-black text-3xl sm:text-5xl rounded-2xl transition-all lowercase ${
+                  isStart ? 'bg-indigo-500 text-white scale-125 shadow-2xl z-10' : 'hover:bg-indigo-200 text-indigo-900 active:scale-75'
+                }`}
+              >
+                {char}
+              </button>
+            );
+          }))}
+        </div>
+      </div>
+
+      <p className="text-indigo-300 font-bold text-xl uppercase tracking-widest italic animate-pulse">
+        ✨ Tap the start and end of a word! ✨
       </p>
     </div>
   );
