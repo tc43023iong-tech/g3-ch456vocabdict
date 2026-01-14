@@ -6,7 +6,7 @@ const MemoryGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
   const [phase, setPhase] = useState<'memorize' | 'identify'>('memorize');
   const [words, setWords] = useState<string[]>([]);
   const [missingWord, setMissingWord] = useState<string>('');
-  const [timeLeft, setTimeLeft] = useState(6);
+  const [timeLeft, setTimeLeft] = useState(10);
   const [choices, setChoices] = useState<string[]>([]);
 
   const startNewRound = () => {
@@ -14,7 +14,7 @@ const MemoryGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
     const subset = [...WORDS].sort(() => 0.5 - Math.random()).slice(0, 5).map(w => w.en.toLowerCase());
     setWords(subset);
     setPhase('memorize');
-    setTimeLeft(6);
+    setTimeLeft(10);
   };
 
   useEffect(() => {
@@ -70,7 +70,7 @@ const MemoryGame: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
               </div>
             ))}
           </div>
-          <div className="text-8xl font-black text-orange-500 mb-4 animate-pulse">
+          <div className="text-9xl font-black text-orange-500 mb-4 animate-pulse">
             {timeLeft}
           </div>
         </>

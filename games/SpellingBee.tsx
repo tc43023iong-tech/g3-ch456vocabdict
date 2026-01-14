@@ -4,41 +4,44 @@ import { WORDS, POKEMON_SPRITES } from '../constants';
 
 const SpellingBee: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
-  const [userInput, setUserInput] = useState<string[]>([]);
-  const target = WORDS[currentIdx].en.toLowerCase();
+  // Store indices of lettersPool in the order they were clicked
+  const [userInputIndices, setUserInputIndices] = useState<number[]>([]);
   
-  const handleLetterClick = (letter: string) => {
-    if (userInput.length < target.replace(/\s/g, '').length) {
-      setUserInput([...userInput, letter]);
+  const target = WORDS[currentIdx].en.toLowerCase();
+  const targetNoSpace = target.replace(/\s/g, '');
+
+  const lettersPool = useMemo(() => {
+    // Only give the exact letters needed for the word, shuffled
+    return target.replace(/\s/g, '').split('').sort(() => 0.5 - Math.random());
+  }, [target]);
+
+  const handleLetterClick = (poolIndex: number) => {
+    if (userInputIndices.length < targetNoSpace.length) {
+      setUserInputIndices([...userInputIndices, poolIndex]);
     }
   };
 
-  const handleRemove = (index: number) => {
-    const next = [...userInput];
-    next.splice(index, 1);
-    setUserInput(next);
+  const handleRemove = (orderIndex: number) => {
+    const next = [...userInputIndices];
+    next.splice(orderIndex, 1);
+    setUserInputIndices(next);
   };
 
-  const letters = useMemo(() => {
-    const chars = target.replace(/\s/g, '').split('');
-    const extra = 'abcdefghijklmnopqrstuvwxyz'.split('').sort(() => 0.5 - Math.random()).slice(0, 7);
-    return [...chars, ...extra].sort(() => 0.5 - Math.random());
-  }, [target]);
-
   useEffect(() => {
-    const check = userInput.join('').toLowerCase();
-    const targetClean = target.replace(/\s/g, '').toLowerCase();
-    if (check === targetClean) {
+    const check = userInputIndices.map(idx => lettersPool[idx]).join('').toLowerCase();
+    const targetClean = targetNoSpace.toLowerCase();
+    
+    if (check === targetClean && check.length === targetClean.length) {
       setTimeout(() => {
         if (currentIdx < WORDS.length - 1) {
           setCurrentIdx(currentIdx + 1);
-          setUserInput([]);
+          setUserInputIndices([]);
         } else {
           onFinish();
         }
       }, 800);
     }
-  }, [userInput, target, currentIdx, onFinish]);
+  }, [userInputIndices, targetNoSpace, currentIdx, onFinish, lettersPool]);
 
   const renderSlots = () => {
     let charIdx = 0;
@@ -46,8 +49,8 @@ const SpellingBee: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
       if (c === ' ') {
         return <div key={i} className="w-12" aria-label="space" />; 
       }
-      const isFilled = charIdx < userInput.length;
-      const displayChar = isFilled ? userInput[charIdx] : '';
+      const isFilled = charIdx < userInputIndices.length;
+      const displayChar = isFilled ? lettersPool[userInputIndices[charIdx]] : '';
       const localIdx = charIdx;
       charIdx++;
       return (
@@ -82,29 +85,37 @@ const SpellingBee: React.FC<{ onFinish: () => void }> = ({ onFinish }) => {
           <p className="text-5xl font-black text-yellow-800 uppercase tracking-[0.2em]">{WORDS[currentIdx].zh}</p>
         </div>
         
-        {/* Middle: Word Slots */}
+        {/* Middle: Result Slots */}
         <div className="flex flex-wrap justify-center gap-4 min-h-[120px] w-full">
           {renderSlots()}
         </div>
 
-        {/* Bottom: Keyboard */}
-        <div className="w-full max-w-4xl bg-gray-50 p-10 rounded-[4rem] border-4 border-gray-100 shadow-inner">
+        {/* Bottom: Keyboard - Selected letters disappear */}
+        <div className="w-full max-w-4xl bg-gray-50 p-10 rounded-[4rem] border-4 border-gray-100 shadow-inner min-h-[180px]">
           <div className="flex flex-wrap justify-center gap-4">
-            {letters.map((l, i) => (
-              <button
-                key={i}
-                onClick={() => handleLetterClick(l)}
-                className="w-20 h-20 sm:w-24 sm:h-24 bg-white hover:bg-yellow-400 hover:text-white border-4 border-yellow-100 rounded-[2.5rem] font-black text-4xl sm:text-5xl active:scale-75 transition-all shadow-xl text-yellow-700 lowercase"
-              >
-                {l}
-              </button>
-            ))}
+            {lettersPool.map((l, i) => {
+              const isUsed = userInputIndices.includes(i);
+              return (
+                <button
+                  key={i}
+                  disabled={isUsed}
+                  onClick={() => handleLetterClick(i)}
+                  className={`w-20 h-20 sm:w-24 sm:h-24 bg-white border-4 border-yellow-100 rounded-[2.5rem] font-black text-4xl sm:text-5xl transition-all shadow-xl text-yellow-700 lowercase ${
+                    isUsed 
+                      ? 'opacity-0 pointer-events-none scale-50' 
+                      : 'hover:bg-yellow-400 hover:text-white active:scale-75'
+                  }`}
+                >
+                  {l}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
       
       <p className="mt-12 text-2xl text-yellow-400 font-black uppercase tracking-[0.4em] animate-pulse italic">
-        🌟 Tap the letters to spell the word! 🌟
+        🌟 Tap the letters to spell! Tap a word to put it back! 🌟
       </p>
     </div>
   );

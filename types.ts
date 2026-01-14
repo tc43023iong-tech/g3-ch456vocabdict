@@ -16,4 +16,5 @@ export type GameType =
   | 'BUBBLE_POP'
   | 'WORD_SEARCH'
   | 'MEMORY_GAME'
+  | 'BATTLE_PVP'
   | 'TREEHOUSE';
